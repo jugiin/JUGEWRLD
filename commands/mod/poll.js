@@ -79,7 +79,7 @@ module.exports = {
       
       // Create the poll embed
       const pollEmbed = new EmbedBuilder()
-        .setColor('#0099FF')
+        .setColor('#ff58f8')
         .setTitle('📊 ' + question)
         .setDescription('Vote using the buttons below!')
         .setFooter({ 
@@ -91,7 +91,7 @@ module.exports = {
       // Add options to the embed
       for (let i = 0; i < options.length; i++) {
         pollEmbed.addFields({
-          name: `${EMOJI_OPTIONS[i]} Option ${i + 1}`,
+          name: `${EMOJI_OPTIONS[i]}`,
           value: options[i],
           inline: false
         });
@@ -104,8 +104,7 @@ module.exports = {
       for (let i = 0; i < options.length; i++) {
         const button = new ButtonBuilder()
           .setCustomId(`poll_option_${i}`)
-          .setLabel(`Option ${i + 1}`)
-          .setStyle(ButtonStyle.Primary)
+          .setStyle(ButtonStyle.Secondary)
           .setEmoji(EMOJI_OPTIONS[i]);
         
         currentRow.addComponents(button);
