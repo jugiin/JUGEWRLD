@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "axios": "^1.9.0",
+    "discord.js": "^14.19.1",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "jugewrld-bot": "file:"
+  },
+  "name": "jugewrld-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Jugin",
+  "license": "ISC",
+  "description": "A bot for the JUGEWRLD discord."
+}
