@@ -91,8 +91,7 @@ module.exports = {
       // Add options to the embed
       for (let i = 0; i < options.length; i++) {
         pollEmbed.addFields({
-          name: `${EMOJI_OPTIONS[i]}`,
-          value: options[i],
+          name: `${EMOJI_OPTIONS[i]} ${options[i]}`,
           inline: false
         });
       }

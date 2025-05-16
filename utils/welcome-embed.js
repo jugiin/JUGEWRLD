@@ -12,7 +12,7 @@ const embedUtils = {
     const embed = new EmbedBuilder()
       .setColor('#ff58f8')
       .setTitle(`Welcome to JUGEWRLD!`)
-      .setImage('https://i.pinimg.com/originals/c6/83/70/c683700b4c662fb8a2d52a81b96aec3d.gif')
+      .setImage('https://cdn.discordapp.com/attachments/1264390082375188542/1373032293727469608/c683700b4c662fb8a2d52a81b96aec3d.gif?ex=6828ef78&is=68279df8&hm=5619928132c5490a3af1224ed15094d7871d06bee2dd967783712e31fe5853a7&')
       .setAuthor({
         name: `Yoo ${member.user.displayName}`,
         iconURL: member.user.displayAvatarURL({ dynamic: true })
