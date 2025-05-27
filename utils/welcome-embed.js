@@ -1,6 +1,33 @@
 const { EmbedBuilder } = require('discord.js');
 
 const embedUtils = {
+    /**
+   * Converts a number to its ordinal form (1st, 2nd, 3rd, 4th, etc.)
+   * @param {number} num - The number to convert
+   * @returns {string} The number with its ordinal suffix
+   */
+  getOrdinalSuffix(num) {
+    const lastDigit = num % 10;
+    const lastTwoDigits = num % 100;
+    
+    // Handle special cases for 11th, 12th, 13th
+    if (lastTwoDigits >= 11 && lastTwoDigits <= 13) {
+      return num + 'th';
+    }
+    
+    // Handle regular cases
+    switch (lastDigit) {
+      case 1:
+        return num + 'st';
+      case 2:
+        return num + 'nd';
+      case 3:
+        return num + 'rd';
+      default:
+        return num + 'th';
+    }
+  },
+
   /**
    * Creates a welcome embed for a new member
    * @param {GuildMember} member - The Discord.js GuildMember object
@@ -30,7 +57,7 @@ const embedUtils = {
         }
       )
       .setFooter({
-        text: `You're the ${member.guild.memberCount} member!`,
+        text: `You're the ${this.getOrdinalSuffix(member.guild.memberCount)} member!`,
         iconURL: member.guild.iconURL({ dynamic: true })
       });
     
