@@ -1,7 +1,7 @@
 require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, GatewayIntentBits } = require('discord.js')
+const { Client, Collection, GatewayIntentBits, Events } = require('discord.js')
 const { reactionAdd, reactionRemove } = require('./handlers/reactionHandler');
 
 //init bot client and commands collection
