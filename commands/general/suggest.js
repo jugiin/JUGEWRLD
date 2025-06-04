@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -41,17 +41,17 @@ module.exports = {
       });
     }
     
-    // Check if the bot has permission to send messages in suggestions channel
-    if (!suggestionsChannel.permissionsFor(interaction.guild.members.me).has(['SendMessages', 'EmbedLinks'])) {
+    // Check if the bot has permission to send messages and add reactions in suggestions channel
+    if (!suggestionsChannel.permissionsFor(interaction.guild.members.me).has(['SendMessages', 'EmbedLinks', 'AddReactions'])) {
       return interaction.reply({
-        content: '❌ Bot does not have permission to send messages in the suggestions channel!',
+        content: '❌ Bot does not have permission to send messages or add reactions in the suggestions channel!',
         ephemeral: true
       });
     }
     
     // Create the suggestion embed
     const suggestionEmbed = new EmbedBuilder()
-      .setColor('#ff58f8') 
+      .setColor('#ff58f8') // Discord blurple color
       .setAuthor({
         name: `${interaction.user.displayName} has submitted a suggestion`,
         iconURL: interaction.user.displayAvatarURL({ dynamic: true })
@@ -65,12 +65,7 @@ module.exports = {
         {
           name: 'Upvotes (%)',
           value: '0.00%',
-          inline: true
-        },
-        {
-          name: 'Status',
-          value: 'Pending',
-          inline: true
+          inline: false
         }
       )
       .setFooter({
@@ -79,40 +74,15 @@ module.exports = {
       })
       .setTimestamp();
     
-    // Create voting buttons
-    const voteButtons = new ActionRowBuilder()
-      .addComponents(
-        new ButtonBuilder()
-          .setCustomId('upvote')
-          .setLabel('👍 0')
-          .setStyle(ButtonStyle.Primary),
-        new ButtonBuilder()
-          .setCustomId('downvote')
-          .setLabel('👎 0')
-          .setStyle(ButtonStyle.Secondary)
-      );
-    
     try {
       // Send the suggestion to the suggestions channel
       const suggestionMessage = await suggestionsChannel.send({
-        embeds: [suggestionEmbed],
-        components: [voteButtons]
+        embeds: [suggestionEmbed]
       });
       
-      // Store suggestion data (you might want to use a database for this)
-      // For now, we'll use a simple Map or you can implement database storage
-      if (!interaction.client.suggestions) {
-        interaction.client.suggestions = new Map();
-      }
-      
-      interaction.client.suggestions.set(suggestionMessage.id, {
-        authorId: interaction.user.id,
-        title: title,
-        suggestion: suggestion,
-        upvotes: [],
-        downvotes: [],
-        status: 'Pending'
-      });
+      // Add reactions for voting
+      await suggestionMessage.react('👍');
+      await suggestionMessage.react('👎');
       
       // Reply to the user
       await interaction.reply({
