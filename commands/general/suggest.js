@@ -53,15 +53,12 @@ module.exports = {
     const suggestionEmbed = new EmbedBuilder()
       .setColor('#ff58f8') // Discord blurple color
       .setAuthor({
-        name: `${interaction.user.displayName} has submitted a suggestion`,
+        name: `${interaction.user.displayName} has made a suggestion!`,
         iconURL: interaction.user.displayAvatarURL({ dynamic: true })
       })
+      .setTitle(`${title}`)
+      .setDescription(`${suggestion}`)
       .addFields(
-        {
-          name: `Title: ${title}`,
-          value: `Suggestion: ${suggestion}`,
-          inline: false
-        },
         {
           name: 'Upvotes (%)',
           value: '0.00%',
