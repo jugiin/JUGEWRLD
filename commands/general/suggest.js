@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -16,42 +16,41 @@ module.exports = {
         .setRequired(true)
         .setMaxLength(1000)
     ),
-
   async execute(interaction) {
     const title = interaction.options.getString('title');
     const suggestion = interaction.options.getString('suggestion');
-    
+   
     // Get suggestions channel ID from environment variable
     const suggestionsChannelId = process.env.SUGGESTIONS_CHANNEL_ID;
-    
+   
     if (!suggestionsChannelId) {
       return interaction.reply({
         content: '❌ Suggestions channel is not configured! Please contact an administrator.',
         ephemeral: true
       });
     }
-    
+   
     // Get the suggestions channel by ID
     const suggestionsChannel = interaction.guild.channels.cache.get(suggestionsChannelId);
-    
+   
     if (!suggestionsChannel) {
       return interaction.reply({
         content: '❌ Could not find the configured suggestions channel! Please contact an administrator.',
         ephemeral: true
       });
     }
-    
-    // Check if the bot has permission to send messages and add reactions in suggestions channel
-    if (!suggestionsChannel.permissionsFor(interaction.guild.members.me).has(['SendMessages', 'EmbedLinks', 'AddReactions'])) {
+   
+    // Check if the bot has permission to send messages and embed links in suggestions channel
+    if (!suggestionsChannel.permissionsFor(interaction.guild.members.me).has(['SendMessages', 'EmbedLinks'])) {
       return interaction.reply({
-        content: '❌ Bot does not have permission to send messages or add reactions in the suggestions channel!',
+        content: '❌ Bot does not have permission to send messages or embed links in the suggestions channel!',
         ephemeral: true
       });
     }
-    
+   
     // Create the suggestion embed
     const suggestionEmbed = new EmbedBuilder()
-      .setColor('#ff58f8') // Discord blurple color
+      .setColor('#ff58f8') // JUGEWRLD Embed colour
       .setAuthor({
         name: `${interaction.user.displayName} has made a suggestion!`,
         iconURL: interaction.user.displayAvatarURL({ dynamic: true })
@@ -60,9 +59,19 @@ module.exports = {
       .setDescription(`${suggestion}`)
       .addFields(
         {
-          name: 'Upvotes (%)',
+          name: 'Upvotes',
+          value: '0',
+          inline: true
+        },
+        {
+          name: 'Downvotes',
+          value: '0',
+          inline: true
+        },
+        {
+          name: 'Percentage',
           value: '0.00%',
-          inline: false
+          inline: true
         }
       )
       .setFooter({
@@ -70,23 +79,33 @@ module.exports = {
         iconURL: interaction.user.displayAvatarURL({ dynamic: true })
       })
       .setTimestamp();
-    
+   
+    // Create buttons for voting
+    const voteButtons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`upvote_${Date.now()}`)
+          .setLabel('👍 Upvote')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`downvote_${Date.now()}`)
+          .setLabel('👎 Downvote')
+          .setStyle(ButtonStyle.Danger)
+      );
+   
     try {
       // Send the suggestion to the suggestions channel
       const suggestionMessage = await suggestionsChannel.send({
-        embeds: [suggestionEmbed]
+        embeds: [suggestionEmbed],
+        components: [voteButtons]
       });
-      
-      // Add reactions for voting
-      await suggestionMessage.react('👍');
-      await suggestionMessage.react('👎');
-      
+     
       // Reply to the user
       await interaction.reply({
         content: `✅ Your suggestion has been submitted to <#${suggestionsChannelId}>!`,
         ephemeral: true
       });
-      
+     
     } catch (error) {
       console.error('Error sending suggestion:', error);
       await interaction.reply({

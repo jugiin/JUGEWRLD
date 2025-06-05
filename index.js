@@ -1,17 +1,13 @@
 require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
-const { Client, Collection, GatewayIntentBits, Events } = require('discord.js')
-const { reactionAdd, reactionRemove } = require('./handlers/reactionHandler');
+const { Client, Collection, GatewayIntentBits } = require('discord.js')
+
 
 //init bot client and commands collection
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers] });
 client.commands = new Collection();
 
-
-//handle reactions on any embed.
-client.on(Events.MessageReactionAdd, reactionAdd.execute);
-client.on(Events.MessageReactionRemove, reactionRemove.execute);
 
 //retrieve commands
 const foldersPath = path.join(__dirname, 'commands');
