@@ -16,11 +16,6 @@ module.exports = {
         .setRequired(true)
         .setMaxLength(2000)
     )
-    .addChannelOption(option =>
-      option.setName('channel')
-        .setDescription('Channel to send the reaction role message (defaults to current channel)')
-        .setRequired(false)
-    )
     .addRoleOption(option =>
       option.setName('role1')
         .setDescription('First role to assign')
@@ -30,6 +25,11 @@ module.exports = {
       option.setName('emoji1')
         .setDescription('Emoji for first role (e.g., 🎮 or :gaming:)')
         .setRequired(true)
+    )
+    .addChannelOption(option =>
+      option.setName('channel')
+        .setDescription('Channel to send the reaction role message (defaults to current channel)')
+        .setRequired(false)
     )
     .addStringOption(option =>
       option.setName('label1')
@@ -163,7 +163,7 @@ module.exports = {
 
     // Create embed
     const embed = new EmbedBuilder()
-      .setColor('#ff58f8')
+      .setColor('#00ff00')
       .setTitle(title)
       .setDescription(description)
       .setFooter({
