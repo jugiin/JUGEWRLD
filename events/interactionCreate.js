@@ -85,11 +85,6 @@ async function handleSuggestionVote(interaction) {
     components: interaction.message.components
   });
   
-  // Send ephemeral response
-  await interaction.followUp({
-    content: responseMessage,
-    ephemeral: true
-  });
 }
 
 module.exports = {
