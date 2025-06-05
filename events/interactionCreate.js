@@ -77,7 +77,7 @@ async function handleSuggestionVote(interaction) {
       }
     )
     .setFooter(originalEmbed.footer)
-    .setTimestamp(originalEmbed.timestamp);
+    .setTimestamp(new Date(originalEmbed.timestamp));
   
   // Update the message
   await interaction.update({
