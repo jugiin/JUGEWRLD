@@ -3,6 +3,45 @@ const { Events, MessageFlags, EmbedBuilder } = require('discord.js');
 // Store votes in memory (consider using a database for persistence)
 const votes = new Map(); // Format: messageId -> { upvotes: Set, downvotes: Set }
 
+// Function to handle role assignment
+async function handleRoleAssignment(interaction) {
+  const roleId = interaction.customId.replace('role_', '');
+  const role = interaction.guild.roles.cache.get(roleId);
+  
+  if (!role) {
+    return interaction.reply({
+      content: '❌ Role not found! The role may have been deleted.',
+      ephemeral: true
+    });
+  }
+  
+  const member = interaction.member;
+  
+  try {
+    if (member.roles.cache.has(roleId)) {
+      // Remove role
+      await member.roles.remove(role);
+      await interaction.reply({
+        content: `✅ Removed the **${role.name}** role!`,
+        ephemeral: true
+      });
+    } else {
+      // Add role
+      await member.roles.add(role);
+      await interaction.reply({
+        content: `✅ Added the **${role.name}** role!`,
+        ephemeral: true
+      });
+    }
+  } catch (error) {
+    console.error('Error assigning role:', error);
+    await interaction.reply({
+      content: '❌ Failed to assign role! I may not have permission or the role is higher than mine.',
+      ephemeral: true
+    });
+  }
+}
+
 // Function to handle suggestion voting
 async function handleSuggestionVote(interaction) {
   const messageId = interaction.message.id;
@@ -85,6 +124,11 @@ async function handleSuggestionVote(interaction) {
     components: interaction.message.components
   });
   
+  // Send ephemeral response
+  await interaction.followUp({
+    content: responseMessage,
+    ephemeral: true
+  });
 }
 
 module.exports = {
@@ -93,6 +137,12 @@ module.exports = {
     // Handle button interactions
     if (interaction.isButton()) {
       try {
+        // Handle role assignment buttons
+        if (interaction.customId.startsWith('role_')) {
+          await handleRoleAssignment(interaction);
+          return;
+        }
+        
         // Handle suggestion votes
         if (interaction.customId.startsWith('upvote_') || interaction.customId.startsWith('downvote_')) {
           await handleSuggestionVote(interaction);
