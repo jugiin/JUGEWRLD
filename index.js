@@ -7,7 +7,7 @@ const { Client, Collection, GatewayIntentBits } = require('discord.js')
 //init bot client and commands collection
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers] });
 client.commands = new Collection();
-
+const setupLogging = require('./logging');
 
 //retrieve commands
 const foldersPath = path.join(__dirname, 'commands');
@@ -45,3 +45,4 @@ console.log(`Loaded ${eventFiles.length} event handlers`);
 
 // Log In our bot
 client.login(process.env.DISCORD_BOT_TOKEN);
+setupLogging(client);
