@@ -7,37 +7,23 @@ module.exports = {
         .addStringOption(option =>
             option.setName('command')
                 .setDescription('Get detailed info about a specific command')
-                .setAutocomplete(true)
-                .addChoices(
-                    { name: 'ban', value: 'ban' },
-                    { name: 'dm', value: 'dm' },
-                    { name: 'kick', value: 'kick' },
-                    { name: 'mute', value: 'mute' },
-                    { name: 'purge', value: 'purge' },
-                    { name: 'unban', value: 'unban' },
-                    { name: 'unmute', value: 'unmute' },
-                    { name: 'warn', value: 'warn' },
-                    { name: 'suggest', value: 'suggest' },
-                    { name: 'reactionroles', value: 'reactionroles' },
-                    { name: 'liveping', value: 'liveping' }
-                )),
-    
+                .setAutocomplete(true)), // ✅ Removed .addChoices
+
     async autocomplete(interaction) {
         const focusedValue = interaction.options.getFocused().toLowerCase();
         const commandNames = ['ban', 'dm', 'kick', 'mute', 'purge', 'unban', 'unmute', 'warn', 'suggest', 'reactionroles', 'liveping'];
-        
+
         const filtered = commandNames
             .filter(cmd => cmd.startsWith(focusedValue))
             .map(cmd => ({ name: cmd, value: cmd }))
             .slice(0, 25);
-        
+
         await interaction.respond(filtered);
     },
 
     async execute(interaction) {
         const specificCommand = interaction.options.getString('command');
 
-        // Command information database
         const commandInfo = {
             ban: {
                 name: 'ban',
@@ -140,10 +126,9 @@ module.exports = {
             }
         };
 
-        // If user wants info about a specific command
         if (specificCommand) {
             const command = commandInfo[specificCommand];
-            
+
             if (!command) {
                 return await interaction.reply({
                     content: `❌ Command \`${specificCommand}\` not found!`,
@@ -168,7 +153,6 @@ module.exports = {
             return await interaction.reply({ embeds: [commandEmbed] });
         }
 
-        // Group commands by category
         const categories = {
             'Moderation': ['ban', 'kick', 'mute', 'purge', 'unban', 'unmute', 'warn'],
             'Community': ['suggest'],
@@ -176,8 +160,7 @@ module.exports = {
             'Utility': ['dm'],
             'Notifications': ['liveping']
         };
-        
-        // Create main help embed
+
         const mainEmbed = new EmbedBuilder()
             .setColor('#0099ff')
             .setTitle('🤖 Bot Commands Help')
@@ -185,13 +168,12 @@ module.exports = {
             .setThumbnail(interaction.client.user.displayAvatarURL())
             .setTimestamp();
 
-        // Add category overview
         let categoryOverview = '';
         for (const [categoryName, commands] of Object.entries(categories)) {
             const emoji = this.getCategoryEmoji(categoryName);
             categoryOverview += `${emoji} **${categoryName}** (${commands.length} commands)\n`;
         }
-        
+
         mainEmbed.addFields({
             name: '📂 Command Categories',
             value: categoryOverview,
@@ -204,14 +186,12 @@ module.exports = {
             inline: false
         });
 
-        // Create dropdown menu
         const selectMenu = new StringSelectMenuBuilder()
             .setCustomId('help-category-select')
             .setPlaceholder('📁 Choose a category to explore...')
             .setMinValues(1)
             .setMaxValues(1);
 
-        // Add options for each category
         for (const [categoryName, commands] of Object.entries(categories)) {
             selectMenu.addOptions({
                 label: categoryName,
@@ -228,10 +208,9 @@ module.exports = {
             components: [row]
         });
 
-        // Handle dropdown interactions
         const collector = response.createMessageComponentCollector({
             componentType: ComponentType.StringSelect,
-            time: 300000 // 5 minutes
+            time: 300000
         });
 
         collector.on('collect', async (selectInteraction) => {
@@ -252,7 +231,6 @@ module.exports = {
                 .setDescription(`Here are all **${categoryCommands.length}** commands in the ${categoryName} category:`)
                 .setTimestamp();
 
-            // Add commands in a clean format
             let commandList = '';
             categoryCommands.forEach(commandName => {
                 const cmd = commandInfo[commandName];
@@ -276,7 +254,6 @@ module.exports = {
         });
 
         collector.on('end', async () => {
-            // Disable the select menu after 5 minutes
             const disabledRow = new ActionRowBuilder()
                 .addComponents(
                     StringSelectMenuBuilder.from(selectMenu)
@@ -287,13 +264,11 @@ module.exports = {
             try {
                 await response.edit({ components: [disabledRow] });
             } catch (error) {
-                // Message might have been deleted
                 console.log('Could not disable help menu:', error.message);
             }
         });
     },
 
-    // Get emoji for category
     getCategoryEmoji(category) {
         const emojis = {
             'moderation': '🔨',
